@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="es-AR"><head><meta charset="utf-8">
+<title>Prueba de códigos de barras</title>
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1c0d0e);--ink:light-dark(#1d1112,#fbeeee);--sua:light-dark(#6a5556,#cbb0b1);--rojo:#c8141b;--campo:light-dark(#fbeaea,#34191b);--lin:light-dark(#e6cfd0,#54303a);--ok:light-dark(#0c6b3a,#6fd69c);--link:light-dark(#a80f15,#ff9a9d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif;overflow-x:clip}
+h1,h2,#num,.g b{font-family:system-ui,sans-serif;font-weight:700;line-height:1.05;margin:0}
+h1{font-size:34px}h2{font-size:26px}
+header{background:var(--rojo);color:#fff;padding:18px 16px 14px}header p{margin:6px 0 0;max-width:60ch}
+.an{max-width:720px;margin:auto}main{padding:0 16px 40px}section{padding-top:24px}
+#visor{position:relative;background:#140809;margin:0 -16px;height:min(46vh,380px);overflow:hidden;color:#fff;display:grid;place-items:center}
+#visor video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#marco{position:absolute;left:8%;right:8%;top:25%;bottom:25%;border:3px solid #fff;border-radius:10px;box-shadow:0 0 0 999px #0007}
+#marco::after{content:"";position:absolute;left:4%;right:4%;top:50%;height:2px;background:#ff3b42}
+#ultimo{position:absolute;top:0;left:0;right:0;z-index:2;background:#0c6b3a;color:#fff;padding:10px 14px;font-size:19px;font-weight:600;text-align:center;font-variant-numeric:tabular-nums}
+#inicio{position:relative;text-align:center;padding:16px;z-index:1}#inicio p{margin:12px auto 0;max-width:36ch}
+#ctl{position:absolute;bottom:10px;left:10px;right:10px;display:flex;gap:8px;justify-content:center;z-index:2}
+button,.bt{font:600 16px system-ui,sans-serif;min-height:48px;padding:10px 18px;border-radius:8px;border:2px solid var(--rojo);background:var(--rojo);color:#fff;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-align:center}
+.sec{background:transparent;color:var(--link);border-color:var(--lin)}#ctl button{background:#000a;border-color:#fff9;min-height:44px}#inicio button{background:#fff;color:#a80f15;border-color:#fff;font-size:19px}
+button:focus-visible,.bt:focus-within,input:focus-visible,a:focus-visible{outline:3px solid #2f7de1;outline-offset:2px}
+.fila{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}.fila>*{flex:1 1 150px}
+input[type=text]{font:16px system-ui,sans-serif;min-height:48px;width:100%;padding:10px 12px;border:2px solid var(--lin);border-radius:8px;background:var(--bg);color:var(--ink)}
+input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label{display:block;font-weight:600;margin:14px 0 6px}
+#aviso{margin:14px 0 0;min-height:24px}
+[hidden]{display:none!important}
+#num{font-size:clamp(34px,11vw,60px);letter-spacing:.02em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;margin-top:6px}
+.g{display:grid;grid-template-columns:minmax(0,1fr);gap:2px;margin:14px 0}.g div{background:var(--campo);padding:10px 12px;display:grid;grid-template-columns:7.2em minmax(0,1fr);gap:12px;align-items:center}.g b{font-size:23px;overflow-wrap:anywhere}
+#ya{color:var(--ok);font-weight:600;font-size:19px;margin:8px 0 0}
+ul{list-style:none;margin:12px 0 0;padding:0}li{border-top:1px solid var(--lin);padding:12px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center}
+li small{color:var(--sua);font-size:14px;display:block}li button{min-height:44px;padding:6px 12px}a{color:var(--link)}.sua{color:var(--sua)}
+</style></head><body>
+<header><div class="an"><h1>Prueba de códigos de barras</h1><p>Apuntá a una caja. La primera vez le ponés el nombre; la segunda, la página ya sabe qué es.</p></div></header>
+<main class="an">
+<div id="visor"><video id="video" playsinline muted hidden></video><div id="marco" hidden></div><div id="ultimo" role="status" hidden></div>
+<div id="inicio"><button id="abrir" disabled>Preparando el lector…</button><p id="ayuda">Cuando el celular pregunte, tocá «Permitir». Podés escanear una caja atrás de otra sin cerrar la cámara.</p></div>
+<div id="ctl" hidden><button id="zoom" hidden>Zoom 2x</button><button id="otra" hidden>Otra cámara</button><button id="luz" hidden>Luz</button><button id="cerrar">Cerrar</button></div></div>
+<div class="fila"><label class="bt sec" style="margin:0">Leer desde una foto<input type="file" id="foto" accept="image/*"></label></div>
+<form id="mano"><label for="codigo">O escribí el número</label><div class="fila" style="margin:0"><input type="text" id="codigo" inputmode="numeric" autocomplete="off" placeholder="13 números debajo de las barras"><button class="sec">Ver qué dice</button></div></form>
+<p id="aviso" role="status"></p><p id="tec" class="sua" style="font-size:14px;margin:4px 0 0;overflow-wrap:anywhere"></p>
+<section id="res" hidden><h2>Esto es todo lo que trae</h2><div id="num"></div><p id="ya" hidden></p><div class="g" id="partes"></div>
+<p>No trae nombre, marca, precio ni cantidad. Eso lo pone el sistema.</p>
+<form id="fnom"><label for="nombre">¿Qué producto es?</label><div class="fila" style="margin:0"><input type="text" id="nombre" autocomplete="off" maxlength="120" placeholder="Foco H7 12V 55W"><button>Guardar nombre</button></div></form>
+<p><a id="buscar" target="_blank" rel="noopener">Buscar este número en Google</a></p></section>
+<section><h2 id="tit">Todavía no leíste ninguno</h2><p id="res2" class="sua" style="margin:6px 0 0">Probá con diez cajas distintas. Al final tocá «Compartir resultados». Todo queda en este celular: la página no envía nada.</p><div class="fila"><button id="compartir" hidden>Compartir resultados</button><button id="borrar" class="sec" hidden>Borrar todo</button></div><ul id="lista"></ul></section>
+</main>
+<script src="zxing-lector.js?v=1"></script><script src="zxing-binario.js?v=1"></script><script src="leer-foto.js?v=1"></script>
+<script>{
+const $=i=>document.getElementById(i),K='codigos-v1',hechos=new Map();let actual=null,flujo=null,abierto=0,previo='',bucle=0,elegida='',binario='cargando';const reg=[];
+const ORG=[[0,19,'Estados Unidos o Canadá'],[20,29,'uso interno de un comercio'],[30,39,'Estados Unidos'],[40,49,'uso interno de un comercio'],[60,139,'Estados Unidos o Canadá'],[200,299,'uso interno de un comercio'],[300,379,'Francia'],[400,440,'Alemania'],[450,459,'Japón'],[471,471,'Taiwán'],[490,499,'Japón'],[500,509,'Reino Unido'],[540,549,'Bélgica o Luxemburgo'],[590,590,'Polonia'],[599,599,'Hungría'],[600,601,'Sudáfrica'],[690,699,'China'],[730,739,'Suecia'],[750,750,'México'],[759,759,'Venezuela'],[760,769,'Suiza'],[770,771,'Colombia'],[773,773,'Uruguay'],[775,775,'Perú'],[778,779,'Argentina'],[780,780,'Chile'],[784,784,'Paraguay'],[789,790,'Brasil'],[800,839,'Italia'],[840,849,'España'],[859,859,'República Checa'],[868,869,'Turquía'],[870,879,'Países Bajos'],[880,881,'Corea del Sur'],[885,885,'Tailandia'],[888,888,'Singapur'],[890,890,'India'],[893,893,'Vietnam'],[899,899,'Indonesia'],[900,919,'Austria'],[955,955,'Malasia']];
+const control=c=>{let s=0;const d=c.slice(0,-1);for(let i=0;i<d.length;i++)s+=+d[d.length-1-i]*(i%2?1:3);return(10-s%10)%10===+c.slice(-1)};
+// UPC-A (12 números) y EAN-13 con cero adelante son el mismo código: se guarda siempre con 13.
+const normal=(t,f)=>{t=t.trim();return /^\d{12}$/.test(t)&&control(t)&&!/ITF|128|39/.test(f||'')?'0'+t:t};
+const nota=t=>$('aviso').textContent=t;
+function partes(c){const f=(a,b)=>{const d=document.createElement('div'),x=document.createElement('b'),y=document.createElement('span');x.textContent=a;y.textContent=b;d.append(x,y);return d};
+ if(/^\d{13}$/.test(c)){const p=+c.slice(0,3),o=ORG.find(r=>p>=r[0]&&p<=r[1]),ok=control(c);return[f(c.slice(0,3),o?(o[2].startsWith('uso')?'Número de '+o[2]:'Número registrado en '+o[2]+'. No dice dónde se fabricó.'):'Oficina que entregó el número'),f(c.slice(3,12),'Empresa y producto. Es un número sin significado propio.'),f(c.slice(12),ok?'Control: el número está bien leído.':'Control: no coincide. Hay un número mal.')]}
+ if(/^\d{8}$/.test(c))return[f(c.slice(0,7),'Producto, en versión corta para cajas chicas.'),f(c.slice(7),control(c)?'Control: el número está bien leído.':'Control: no coincide.')];
+ return[f(String(c.length),'caracteres. No es el código de venta habitual: puede ser interno del fabricante.')]}
+function mostrar(c){actual=c;const h=hechos.get(c);$('res').hidden=false;$('num').textContent=c;$('partes').replaceChildren(...partes(c));$('ya').hidden=!(h&&h.nombre);if(h&&h.nombre)$('ya').textContent='Ya lo conozco: '+h.nombre;$('nombre').value=h&&h.nombre||'';$('buscar').href='https://www.google.com/search?q='+encodeURIComponent(c)}
+function lista(){const a=[...hechos.values()].sort((x,y)=>y.hora-x.hora),n=a.length;$('tit').textContent=n?(n===1?'1 código leído':n+' códigos leídos'):'Todavía no leíste ninguno';
+ const t=a.filter(x=>x.metodo==='cámara'&&x.ms).map(x=>x.ms);if(n)$('res2').textContent=t.length?'Con la cámara tardó '+(t.reduce((s,x)=>s+x,0)/t.length/1000).toFixed(1).replace('.',',')+' segundos por caja, contando el cambio de una a otra.':'';
+ $('lista').replaceChildren(...a.map(x=>{const l=document.createElement('li'),d=document.createElement('div'),s=document.createElement('small'),b=document.createElement('button');d.append(x.nombre||'Sin nombre',s);s.textContent=x.codigo+' · '+x.metodo+(x.veces>1?' · '+x.veces+' veces':'');b.className='sec';b.textContent='Ver';b.setAttribute('aria-label','Ver '+(x.nombre||x.codigo));b.onclick=()=>{mostrar(x.codigo);$('res').scrollIntoView({block:'start'})};l.append(d,b);return l}))}
+// Guarda cómo salió cada intento (cámara, tamaño, tiempo, error) para saber por qué falla. No guarda imágenes.
+async function anotar(como,extra){const d={hora:Date.now(),como,lector:binario,equipo:(navigator.userAgent.match(/(iPhone|iPad|Android|Macintosh|Windows)[^;)]*/)||[''])[0],sistema:(navigator.userAgent.match(/(?:OS|Version|Android)[ \/][\d_.]+/)||[''])[0],...extra};$('tec').textContent=[d.camara,d.tamano,d.intentos&&d.intentos+' intentos',d.error].filter(Boolean).join(' · ');reg.push(d);if(reg.length>200)reg.shift();try{localStorage.setItem(K+'-intentos',JSON.stringify(reg))}catch{};botones()}
+function guardar(h){try{localStorage.setItem(K,JSON.stringify([...hechos.values()]))}catch{}}
+function pitido(){try{const a=pitido.a||(pitido.a=new AudioContext()),o=a.createOscillator(),g=a.createGain();g.gain.value=.12;o.frequency.value=1500;o.connect(g).connect(a.destination);o.start();o.stop(a.currentTime+.09)}catch{}try{navigator.vibrate&&navigator.vibrate(60)}catch{}}
+function leido(t,f,metodo,ms){const c=normal(t,f),h=hechos.get(c)||{codigo:c,nombre:'',veces:0};h.veces++;h.formato=f||'';h.metodo=metodo;h.ms=ms||0;h.hora=Date.now();hechos.set(c,h);mostrar(c);lista();guardar(h);botones();nota(h.nombre?'Reconocido.':'Leído. Ponele un nombre y volvé a escanearlo.')}
+const OP={formats:['EAN13','EAN8','UPCA','Code128'],tryHarder:true,tryRotate:true,maxNumberOfSymbols:1};
+const lz=document.createElement('canvas'),cx=lz.getContext('2d',{willReadFrequently:true});
+const leer=async(img,op)=>(await ZXingWASM.readBarcodes(img,{...OP,...op})).find(r=>r.isValid&&r.text);
+function cerrar(){bucle++;if(flujo)flujo.getTracks().forEach(t=>t.stop());flujo=null;$('video').srcObject=null;for(const i of['video','marco','ctl','ultimo'])$(i).hidden=true;$('inicio').hidden=false}
+const pedir=id=>navigator.mediaDevices.getUserMedia({video:{...(id?{deviceId:{exact:id}}:{facingMode:{ideal:'environment'}}),width:{ideal:1920},height:{ideal:1080}}});
+const traseras=async()=>{try{return(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput'&&d.label&&!/front|frontal|delantera|facetime|desk/i.test(d.label))}catch{return[]}};
+async function abrir(){nota('');$('tec').textContent='';try{pitido.a=pitido.a||new AudioContext();pitido.a.resume()}catch{}
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){anotar('cámara',{error:'sin acceso a la cámara'});return nota('Acá no hay cámara disponible. Abrí la página en Safari o usá «Leer desde una foto».')}
+ let cams=[];
+ try{flujo=await pedir(elegida);cams=await traseras();
+  // En los iPhone Pro la cámara común no enfoca de cerca. La combinada cambia sola al lente que sí enfoca.
+  const m=!elegida&&(cams.find(c=>/triple/i.test(c.label))||cams.find(c=>/dual wide|doble.*gran angular|gran angular doble/i.test(c.label)));
+  if(m&&m.deviceId!==flujo.getVideoTracks()[0].getSettings().deviceId){flujo.getTracks().forEach(t=>t.stop());try{flujo=await pedir(m.deviceId);elegida=m.deviceId}catch{flujo=await pedir('')}}}
+ catch(e){elegida='';anotar('cámara',{error:e.name});return nota(e.name==='NotAllowedError'?'No hay permiso para la cámara. Si recién lo diste, tocá «Abrir la cámara» otra vez. Si no aparece, abrí la página en Safari o usá una foto.':'No pude abrir la cámara. Usá «Leer desde una foto».')}
+ const v=$('video');v.srcObject=flujo;for(const i of['video','marco','ctl'])$(i).hidden=false;$('ultimo').hidden=true;$('inicio').hidden=true;try{await v.play()}catch{}
+ const tr=flujo.getVideoTracks()[0],ca=tr.getCapabilities?tr.getCapabilities():{},st=tr.getSettings?tr.getSettings():{};let z=1,l=false,n=0,avisado=false;
+ const poner=async k=>{try{await tr.applyConstraints({advanced:[{zoom:k}]});z=k;$('zoom').textContent=k===1?'Zoom 2x':'Zoom 1x'}catch{$('zoom').hidden=true}};
+ $('zoom').hidden=!(ca.zoom&&ca.zoom.max>=2);$('zoom').textContent='Zoom 2x';$('zoom').onclick=()=>poner(z===1?2:1);
+ $('luz').hidden=!ca.torch;$('luz').onclick=async()=>{l=!l;try{await tr.applyConstraints({advanced:[{torch:l}]})}catch{$('luz').hidden=true}};
+ $('otra').hidden=cams.length<2;$('otra').onclick=()=>{const k=cams.findIndex(c=>c.deviceId===(st.deviceId||elegida));elegida=cams[(k+1)%cams.length].deviceId;cerrar();abrir()};
+ abierto=performance.now();previo='';const yo=++bucle,info=()=>({camara:tr.label,tamano:v.videoWidth+'x'+v.videoHeight,zoom:z,intentos:n,ms:Math.round(performance.now()-abierto),camaras:cams.map(c=>c.label).join(' / ')});
+ reg.info=info;let falla='',ult='',visto=0,iguales=0;
+ while(yo===bucle){if(v.videoWidth){const W=v.videoWidth,H=v.videoHeight,r=v.getBoundingClientRect(),e=Math.max(r.width/W,r.height/H),todo=n%3===2,w=todo?W:Math.min(W,r.width*.94/e),h=todo?H:Math.min(H,r.height*.6/e),k=n%2?Math.min(1,900/w):1;lz.width=w*k;lz.height=h*k;cx.drawImage(v,(W-w)/2,(H-h)/2,w,h,0,0,lz.width,lz.height);n++;
+  let x=null;try{x=await leer(cx.getImageData(0,0,lz.width,lz.height))}catch(e){falla=String(e&&e.message||e).slice(0,160)}
+  if(yo!==bucle)return;
+  // Sigue abierta para la próxima caja. La misma caja no se cuenta de nuevo mientras siga a la vista.
+  if(x&&x.text===ult&&performance.now()-visto<2500){visto=abierto=performance.now();previo='';iguales=0}
+  // Tres lecturas seguidas iguales: con dos, una imagen borrosa puede repetir el mismo error.
+  else if(x){iguales=x.text===previo?iguales+1:1;previo=x.text;if(iguales>=3){const i=info();pitido();leido(x.text,x.format,'cámara',i.ms);anotar('cámara',{...i,codigo:x.text});const h=hechos.get(normal(x.text,x.format));$('ultimo').textContent=h.nombre?h.nombre+' · '+h.codigo:h.codigo;$('ultimo').hidden=false;ult=x.text;visto=abierto=performance.now();previo='';iguales=0;n=0;avisado=false}}}
+  if(!avisado&&performance.now()-abierto>8000){avisado=true;anotar('cámara',{...info(),error:falla||'8 segundos sin leer'});nota('¿No lo toma? Alejá el celular unos 25 cm y tocá «Zoom 2x». Si se ve borroso, tocá «Otra cámara».')}
+  await new Promise(r=>setTimeout(r,60))}}
+$('abrir').onclick=abrir;$('cerrar').onclick=()=>{cerrar();nota('')};document.addEventListener('visibilitychange',()=>{if(document.hidden&&flujo)cerrar()});
+$('foto').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;nota('Leyendo la foto…');try{const b=await createImageBitmap(f);const x=await leerFoto(b,OP,n=>{if(n>2)nota('Buscando el código… intento '+n)});
+ if(x){leido(x.text,x.format,'foto');if(x.dudoso)nota('Lo leí pocas veces y la foto no es clara. Compará el número con el de la caja antes de guardarlo.');$('res').scrollIntoView({block:'start'});anotar('foto',{tamano:b.width+'x'+b.height,codigo:x.text,intentos:x.paso,ms:x.ms,dudoso:!!x.dudoso})}else{nota('No encontré un código en la foto. Sacala derecha, enfocada y sin reflejo, con las barras enteras.');anotar('foto',{tamano:b.width+'x'+b.height,error:'sin código'})}}catch(e){nota('No pude leer esa foto. Probá con otra.');anotar('foto',{error:String(e&&e.message||e).slice(0,160)})}};
+$('mano').onsubmit=e=>{e.preventDefault();const c=$('codigo').value.replace(/\s/g,'');if(!/^\d{6,14}$/.test(c))return nota('Escribí solo los números, sin letras.');if(/^\d{8}$|^\d{12,13}$/.test(c)&&!control(c))return nota('Ese número no cierra: revisá si falta o sobra alguno.');$('codigo').value='';leido(c,'','a mano')};
+$('fnom').onsubmit=e=>{e.preventDefault();const h=hechos.get(actual);if(!h)return;h.nombre=$('nombre').value.trim();guardar(h);mostrar(actual);lista();nota(h.nombre?'Guardado. Volvé a escanearlo: ahora lo reconoce.':'Nombre borrado.')};
+const sumar=a=>{for(const h of a)if(h&&h.codigo&&(!hechos.has(h.codigo)||hechos.get(h.codigo).hora<h.hora))hechos.set(h.codigo,{...h});lista()};
+function botones(){$('compartir').hidden=$('borrar').hidden=!(hechos.size||reg.length)}
+const resumen=()=>['PRUEBA DE CÓDIGOS',navigator.userAgent,'',...[...hechos.values()].sort((a,b)=>a.hora-b.hora).map(h=>[h.codigo,h.nombre||'sin nombre',h.metodo,h.ms?(h.ms/1000).toFixed(1)+' s':'',h.veces+' vez/veces'].filter(Boolean).join(' | ')),'','Fallas:',...reg.filter(d=>d.error).map(d=>[d.como,d.error,d.camara,d.tamano].filter(Boolean).join(' | ')),'','Cámaras: '+(reg.map(d=>d.camaras).filter(Boolean).pop()||'-')].join('\n');
+$('compartir').onclick=async()=>{const text=resumen();try{if(navigator.share)return await navigator.share({text})}catch(e){if(e.name==='AbortError')return}try{await navigator.clipboard.writeText(text);nota('Copiado. Pegalo en un mensaje.')}catch{nota('No pude copiarlo. Sacá una captura de la lista.')}};
+$('borrar').onclick=()=>{if(!confirm('¿Borrar los códigos y nombres de esta prueba?'))return;hechos.clear();reg.length=0;try{localStorage.removeItem(K);localStorage.removeItem(K+'-intentos')}catch{}$('res').hidden=true;lista();botones();nota('')};
+try{reg.push(...(JSON.parse(localStorage.getItem(K+'-intentos'))||[]))}catch{}
+try{sumar(JSON.parse(localStorage.getItem(K))||[])}catch{}botones();
+(async()=>{try{const b=Uint8Array.from(atob(self.ZX_BIN),c=>c.charCodeAt(0));await ZXingWASM.prepareZXingModule({overrides:{wasmBinary:b.buffer},fireImmediately:true});binario='listo';$('abrir').textContent='Abrir la cámara';$('abrir').disabled=false}catch(e){binario='falló: '+String(e&&e.message||e).slice(0,160);anotar('carga',{error:binario});$('abrir').textContent='El lector no cargó';nota('No pude cargar el lector en este navegador. Podés escribir el número.')}})();
+}</script>
+</body></html>
